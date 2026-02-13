@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Valentine's ❤️</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ff758c,#ff7eb3,#ff9a9e);
+  background-size:400% 400%;
+  animation:bgMove 12s ease infinite;
+  color:white;
+}
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.center{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+}
+
+h1{
+  font-size:3.4rem;
+  letter-spacing:2px;
+  text-shadow:0 4px 10px rgba(0,0,0,0.25);
+}
+
+.subtitle{
+  margin-top:10px;
+  font-size:1.2rem;
+  opacity:.9;
+}
+
+/* BUTTON */
+.openBtn{
+  margin-top:25px;
+  padding:16px 34px;
+  border:none;
+  border-radius:40px;
+  font-size:1.25rem;
+  background:white;
+  color:#ff4f81;
+  cursor:pointer;
+  transition:.35s;
+  box-shadow:0 8px 25px rgba(0,0,0,0.25);
+}
+.openBtn:hover{
+  transform:scale(1.1);
+  background:#ffe4ec;
+}
+
+/* ENVELOPE */
+.envelope-wrapper{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(6px);
+  opacity:0;
+  pointer-events:none;
+  transition:.6s;
+}
+.envelope-wrapper.active{opacity:1;pointer-events:auto}
+
+.envelope{
+  width:420px;
+  height:280px;
+  background:#fff;
+  position:relative;
+  border-radius:10px;
+  box-shadow:0 25px 60px rgba(0,0,0,.4);
+}
+
+.flap{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:#ff6b9a;
+  clip-path:polygon(0 0,100% 0,50% 55%);
+  transform-origin:top;
+  transition:1s ease;
+  border-radius:10px 10px 0 0;
+}
+
+.envelope.open .flap{transform:rotateX(180deg)}
+
+.letter{
+  position:absolute;
+  top:15px;
+  left:10px;
+  right:10px;
+  bottom:10px;
+  background:#fff;
+  border-radius:8px;
+  padding:26px;
+  color:#444;
+  transform:translateY(120%);
+  transition:1s ease;
+  overflow:auto;
+}
+.envelope.open .letter{transform:translateY(0)}
+
+.letter h2{color:#ff4f81;margin-bottom:12px;font-size:1.8rem}
+.message{line-height:1.6;font-size:1.2rem}
+
+/* CLOSE BUTTON */
+.close{
+  position:absolute;
+  top:15px;
+  right:20px;
+  font-size:34px;
+  color:white;
+  cursor:pointer;
+}
+
+/* FLOATING HEARTS */
+#heartsCanvas{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+}
+
+/* MUSIC BUTTON */
+.musicBtn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:white;
+  color:#ff4f81;
+  padding:12px 16px;
+  border-radius:50px;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(0,0,0,.3);
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<canvas id="heartsCanvas"></canvas>
+
+<div class="center">
+  <h1>Happy Valentine's Day, My Love 💖</h1>
+  <div class="subtitle">I made this just for you</div>
+  <button class="openBtn" onclick="startSequence()">▶ Play</button>
+</div>
+
+<!-- ENVELOPE -->
+<div class="envelope-wrapper" id="wrapper">
+  <div class="close" onclick="closeEnvelope()">✖</div>
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter">
+      <h2 id="titleText" style="opacity:0;transition:1s;">To My Favorite Person ❤️</h2>
+      <div class="message" id="typedText"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="Palagi (Live at The Cozy Cove) - TJ Monterde.mp3" type="audio/mpeg">
+</audio>
+<div class="musicBtn" onclick="toggleMusic()">🎵 Music</div>
+
+<script>
+function startSequence(){
+  const music = document.getElementById('bgMusic');
+  if(music){ music.currentTime = 0; music.play().catch(()=>{}); }
+
+  // hide play button
+  document.querySelector('.openBtn').style.display = 'none';
+
+  // show envelope
+  setTimeout(()=>{
+    document.getElementById('wrapper').classList.add('active');
+    setTimeout(()=>{
+      document.getElementById('envelope').classList.add('open');
+      // fade in title first
+      const title = document.getElementById('titleText');
+      title.style.opacity = 1;
+      setTimeout(()=>{ startTyping(); },1000);
+    },500);
+  },500);
+}
+
+function closeEnvelope(){
+  document.getElementById('envelope').classList.remove('open');
+  setTimeout(()=>{
+    document.getElementById('wrapper').classList.remove('active');
+  },500);
+}
+
+/* TYPING EFFECT */
+const message = `
+Hi Love,
+
+Gusto ko lang sabihin kung gaano ka kahalaga sa akin. Since dumating ka sa buhay ko, parang may nagbago talaga sa araw-araw ko. Dati normal lang ang mga araw ko, pero ngayon kahit simpleng usapan natin, simpleng good morning mo, o kahit simpleng pangungulit mo, nagiging special na para sakin. Ikaw yung comfort ko, peace ko, at honestly ikaw yung pinaka-favorite kong notification sa phone ko. Kahit pagod ako, kapag nakausap kita gumagaan agad pakiramdam ko.
+
+Thank you kasi palagi kang nandyan sa good days ko pati sa bad days ko. Alam ko hindi ako madaling intindihin minsan, may mood ako, may pagkakataon na tahimik lang ako, at may mga oras na hindi ko nasasabi agad yung nararamdaman ko. Pero hindi ka napapagod umintindi. Kahit na minsan nadududa ka sakin at nagagalit kasi parang hindi mo nararamdaman sakin yon, gusto kong malaman mo na totoo lahat ng nararamdaman ko para sayo. 
+
+Hindi lang ako palasalita, pero yung effort ko, oras ko, at yung pagpili ko sayo araw-araw, yun yung paraan ko ng pagmamahal.
+
+Hindi man ako perfect na boyfriend, nagkakamali rin ako, may kulang din ako, pero sincere ako sayo. Hindi kita niloloko, hindi kita pinaglalaruan, at hindi kita ipagpapalit. Pinipili kita hindi lang kapag masaya tayo, kundi lalo na kapag may problema o tampuhan. Para sakin, hindi lang kita girlfriend ikaw yung taong gusto kong kasama sa plano ko sa future, sa simpleng bagay man o sa malalaking pangarap.
+
+Promise ko na aalagaan kita, papatawanin kapag stressed ka, at gagawin ko lahat para hindi ka matulog nang malungkot. Gusto kong maging pahinga mo ako, hindi dahilan ng pagod mo. Gusto kong maramdaman mo na may kakampi ka lagi, na hindi ka nag-iisa, at nandito ako palagi sa tabi mo kahit hindi tayo magkasama physically.
+
+At yung gift mo sakin, yung acrylic display box para sa blocks, sobrang na appreciate ko. Simple lang siya sa iba, pero para sakin espesyal yun kasi galing sayo. Everytime na makita ko yun, maalala ko na love mo ako. Hindi lang siya display reminder siya na may taong nagmamahal sakin at pinipili ako araw-araw.
+
+Happy Valentine’s Day ❤️
+Kahit na demonyo ka minsan, mahal pa rin kita palagi.
+I love you always and forever.`;
+
+let index = 0;
+function startTyping(){
+  const el = document.getElementById('typedText');
+  if(el.innerHTML.length > 0) return;
+  function type(){
+    if(index < message.length){
+      el.innerHTML += message.charAt(index) === '\n' ? '<br>' : message.charAt(index);
+      index++;
+      setTimeout(type,28);
+    }
+  }
+  type();
+}
+
+/* MUSIC TOGGLE */
+function toggleMusic(){
+  const music = document.getElementById('bgMusic');
+  if(music.paused){music.play()} else {music.pause()}
+}
+
+/* FLOATING HEARTS */
+const canvas = document.getElementById('heartsCanvas');
+const ctx = canvas.getContext('2d');
+let hearts = [];
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.onresize = resize; resize();
+
+class Heart{
+  constructor(){
+    this.x = Math.random()*canvas.width;
+    this.y = canvas.height + Math.random()*200;
+    this.size = 10 + Math.random()*15;
+    this.speed = 0.5 + Math.random()*1.5;
+    this.opacity = 0.5 + Math.random()*0.5;
+  }
+  draw(){
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.bezierCurveTo(this.x+this.size/2, this.y-this.size/2, this.x+this.size, this.y+this.size/3, this.x, this.y+this.size);
+    ctx.bezierCurveTo(this.x-this.size, this.y+this.size/3, this.x-this.size/2, this.y-this.size/2, this.x, this.y);
+    ctx.fill();
+  }
+  update(){
+    this.y -= this.speed;
+    if(this.y < -20) this.y = canvas.height + 20;
+  }
+}
+
+for(let i=0;i<40;i++) hearts.push(new Heart());
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hearts.forEach(h=>{h.update();h.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
